@@ -1,0 +1,234 @@
+local TARGET_PLACE_ID = 5161312636
+
+if game.PlaceId ~= TARGET_PLACE_ID then
+	warn("Script locked to PlaceId " .. tostring(TARGET_PLACE_ID) .. " (current: " .. tostring(game.PlaceId) .. ")")
+	return
+end
+
+local surfaceGui = workspace.Machinery.BOX1.TV.OO
+local goalNumber = nil
+local currentNumber = nil
+local lowestY = math.huge
+local highestZ = -math.huge
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Create the main ScreenGui
+local gui = Instance.new("ScreenGui")
+gui.Name = "GrindUI"
+gui.ResetOnSpawn = false
+
+-- Put it in CoreGui if using an executor, otherwise PlayerGui
+local success, coreGui = pcall(function() return game:GetService("CoreGui") end)
+gui.Parent = success and coreGui or player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(320, 350)
+frame.Position = UDim2.fromScale(0.5, 0.5)
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+frame.BorderSizePixel = 0
+
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Text = "Logitech's Custom Dex AFK"
+title.TextScaled = true
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.new(1, 1, 1)
+title.Parent = frame
+
+local buttonFrame = Instance.new("Frame")
+buttonFrame.Size = UDim2.fromScale(1, 1)
+buttonFrame.Position = UDim2.fromOffset(0, 50)
+buttonFrame.BackgroundTransparency = 1
+buttonFrame.Parent = frame
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 12)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+layout.VerticalAlignment = Enum.VerticalAlignment.Center
+layout.Parent = buttonFrame
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.fromOffset(24, 24)
+closeBtn.Position = UDim2.new(1, -28, 0, 6)
+closeBtn.Text = "X"
+closeBtn.TextScaled = true
+closeBtn.BackgroundColor3 = Color3.fromRGB(160, 60, 60)
+closeBtn.TextColor3 = Color3.new(1, 1, 1)
+closeBtn.BorderSizePixel = 0
+closeBtn.Parent = frame
+
+closeBtn.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
+
+local minimizeBtn = Instance.new("TextButton")
+minimizeBtn.Size = UDim2.fromOffset(24, 24)
+minimizeBtn.Position = UDim2.fromOffset(6, 6)
+minimizeBtn.Text = "-"
+minimizeBtn.TextScaled = true
+minimizeBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+minimizeBtn.TextColor3 = Color3.new(1, 1, 1)
+minimizeBtn.BorderSizePixel = 0
+minimizeBtn.Parent = frame
+
+local minimized = false
+local originalSize = frame.Size
+
+minimizeBtn.MouseButton1Click:Connect(function()
+	if not minimized then
+		originalSize = frame.Size
+		frame.Size = UDim2.fromOffset(60, 60)
+		buttonFrame.Visible = false
+		title.Visible = false
+		minimized = true
+	else
+		frame.Size = originalSize
+		buttonFrame.Visible = true
+		title.Visible = true
+		minimized = false
+	end
+end)
+
+local function createButton(text)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.fromOffset(300, 45)
+	btn.Text = text
+	btn.TextScaled = true
+	btn.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+	btn.TextColor3 = Color3.new(1, 1, 1)
+	btn.BorderSizePixel = 0
+	btn.Parent = buttonFrame
+	return btn
+end
+
+local box1Button = createButton("BOX1")
+local box2Button = createButton("BOX2")
+local box3Button = createButton("BOX3")
+local grindbtn = createButton("GRIND")
+
+local function space()
+	local args = { "Yeaichangedit" }
+	game:GetService("ReplicatedStorage"):WaitForChild("Action"):WaitForChild("GymUse"):FireServer(unpack(args))
+end
+
+local function m1()
+	local args = { "CL" }
+	game:GetService("ReplicatedStorage"):WaitForChild("Action"):WaitForChild("GymUse"):FireServer(unpack(args))
+end
+
+local function getcurrentandgoal()
+	lowestY = math.huge
+	highestZ = -math.huge
+	goalNumber = nil
+	currentNumber = nil
+
+	if not surfaceGui then return end
+
+	for _, obj in ipairs(surfaceGui:GetDescendants()) do
+		if obj:IsA("TextLabel")
+			and obj.Visible
+			and obj.BackgroundColor3 == Color3.fromRGB(255,81,0)
+			and obj.TextTransparency < 1 then
+
+			local y = obj.AbsolutePosition.Y
+			if y < lowestY then
+				lowestY = y
+				goalNumber = tonumber(obj.Text)
+			end
+		end
+	end
+
+	for _, obj in ipairs(surfaceGui:GetDescendants()) do
+		if obj:IsA("TextLabel")
+			and obj.Visible
+			and obj.TextTransparency < 1
+			and obj.BackgroundColor3 == Color3.fromRGB(27,42,53) then
+
+			if obj.ZIndex > highestZ then
+				highestZ = obj.ZIndex
+				currentNumber = obj.Text
+			end
+		end
+	end
+end
+
+local function getSafeCurrentNumber()
+	getcurrentandgoal()
+	local n = tonumber(currentNumber)
+	if not n then
+		return 0
+	end
+	return n
+end
+
+local function onBOX1Pressed()
+	surfaceGui = workspace.Machinery.BOX1.TV.OO
+	getcurrentandgoal()
+	box1Button.BackgroundColor3 = Color3.fromRGB(100,30,0)
+	box2Button.BackgroundColor3 = Color3.fromRGB(70,70,70)
+	box3Button.BackgroundColor3 = Color3.fromRGB(70,70,70)
+end
+
+local function onBOX2Pressed()
+	surfaceGui = workspace.Machinery.BOX2.TV.OO
+	getcurrentandgoal()
+	box2Button.BackgroundColor3 = Color3.fromRGB(100,30,0)
+	box1Button.BackgroundColor3 = Color3.fromRGB(70,70,70)
+	box3Button.BackgroundColor3 = Color3.fromRGB(70,70,70)
+end
+
+local function onBOX3Pressed()
+	surfaceGui = workspace.Machinery.BOX3.TV.OO
+	getcurrentandgoal()
+	box3Button.BackgroundColor3 = Color3.fromRGB(100,30,0)
+	box1Button.BackgroundColor3 = Color3.fromRGB(70,70,70)
+	box2Button.BackgroundColor3 = Color3.fromRGB(70,70,70)
+end
+
+local function start_stop()
+	if grindbtn.BackgroundColor3 == Color3.fromRGB(70,70,70) then
+		grindbtn.BackgroundColor3 = Color3.fromRGB(10,200,30)
+	else
+		grindbtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+		return
+	end
+
+	getcurrentandgoal()
+
+	if not goalNumber then
+		warn("Goal number not found! Ensure the correct BOX is selected.")
+		grindbtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+		return
+	end
+
+	while getSafeCurrentNumber() < goalNumber do
+		if grindbtn.BackgroundColor3 == Color3.fromRGB(70,70,70) then
+			break
+		end
+
+		local current = getSafeCurrentNumber()
+		local gerekenSpace = (goalNumber - current) // 100
+
+		if gerekenSpace > 0 then
+			space()
+			task.wait(0.625)
+		else
+			m1()
+			task.wait(0.01)
+		end
+	end
+
+	grindbtn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+end
+
+box1Button.MouseButton1Click:Connect(onBOX1Pressed)
+box2Button.MouseButton1Click:Connect(onBOX2Pressed)
+box3Button.MouseButton1Click:Connect(onBOX3Pressed)
+grindbtn.MouseButton1Click:Connect(start_stop)
